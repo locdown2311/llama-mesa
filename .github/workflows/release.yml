@@ -1,0 +1,49 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: "Versão da release (ex.: v0.1.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Testes
+        run: npm test
+
+      - name: Definir versão
+        id: versao
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "tag=${{ inputs.versao }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Empacotar o app
+        run: |
+          zip -r "llama-mesa-${{ steps.versao.outputs.tag }}.zip" \
+            index.html src docs README.md package.json
+
+      - name: Criar GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ steps.versao.outputs.tag }}" \
+            "llama-mesa-${{ steps.versao.outputs.tag }}.zip" \
+            --title "llama-mesa ${{ steps.versao.outputs.tag }}" \
+            --generate-notes
