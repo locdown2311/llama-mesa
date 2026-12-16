@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+@theme {
+  --color-acento: #007e60;
+  --color-acento-ink: #007358;
+  --color-acento-claro: #51d6ac;
+  --color-superficie: #f5f6f7;
+  --color-campo: #f0f1f3;
+  --color-borda: #e3e6e9;
+  --color-muted: #62676e;
+  --color-ambar: #b45309;
+  --font-sans: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+}
+
+body { @apply bg-white text-neutral-800 font-sans; }
+button { @apply cursor-pointer rounded-full border border-borda bg-white px-3 py-1.5 text-sm hover:bg-campo; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--color-acento); outline-offset: 2px; }
+.primario { @apply bg-acento border-acento text-white font-semibold hover:bg-acento-ink; }
+.icone { @apply rounded-full w-9 h-9 p-0 grid place-items-center; }
+.ficha { @apply text-muted text-sm; }
+.selo { @apply text-sm text-acento-ink bg-emerald-50 rounded-lg px-2 py-1; }
+.acoes { @apply flex gap-2 mt-3 flex-wrap; }
+.grande { @apply text-lg; }
+.gigante { @apply text-lg px-6 py-3; }
+.mesa-fundo {
+  background: radial-gradient(circle, #e8ecee 1px, transparent 1px) 0 0/22px 22px, #fff;
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

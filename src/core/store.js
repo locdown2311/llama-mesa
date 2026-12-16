@@ -26,6 +26,8 @@ export class Store {
     this.activeId = null;
     this.log = new EventLog();
     this.undoStack = []; // {label, snapshot}
+    this.redoStack = [];
+    this.marcos = []; // {id,label,mesaId,at,snapshot} — timeline reversível
     this.listeners = new Set();
   }
 
@@ -44,7 +46,10 @@ export class Store {
       return result;
     }
     this.undoStack.push({ label, snapshot });
-    this.log.append(type, { label }, mesaId);
+    this.redoStack = [];
+    const ev = this.log.append(type, { label }, mesaId);
+    this.marcos.push({ id: ev.id, label, mesaId, at: ev.at,
+      snapshot: structuredClone({ mesas: this.mesas, activeId: this.activeId }) });
     this.persist();
     this.#emit();
     return result;
@@ -53,12 +58,42 @@ export class Store {
   undo() {
     const last = this.undoStack.pop();
     if (!last) return null;
+    this.redoStack.push({ label: last.label,
+      snapshot: structuredClone({ mesas: this.mesas, activeId: this.activeId }) });
     this.mesas = last.snapshot.mesas;
     this.activeId = last.snapshot.activeId;
     this.log.append(EVENT_TYPES.DESFAZER, { desfeito: last.label }, this.activeId);
     this.persist();
     this.#emit();
     return last.label;
+  }
+
+  redo() {
+    const next = this.redoStack.pop();
+    if (!next) return null;
+    this.undoStack.push({ label: next.label,
+      snapshot: structuredClone({ mesas: this.mesas, activeId: this.activeId }) });
+    this.mesas = next.snapshot.mesas;
+    this.activeId = next.snapshot.activeId;
+    this.log.append(EVENT_TYPES.DESFAZER, { refeito: next.label }, this.activeId);
+    this.persist();
+    this.#emit();
+    return next.label;
+  }
+
+  /** Timeline reversível: volta ao estado do marco (desfazível). */
+  restoreMarco(marcoId) {
+    const marco = this.marcos.find((m) => m.id === marcoId);
+    if (!marco) return null;
+    this.undoStack.push({ label: `voltar de “${marco.label}”`,
+      snapshot: structuredClone({ mesas: this.mesas, activeId: this.activeId }) });
+    this.redoStack = [];
+    this.mesas = structuredClone(marco.snapshot.mesas);
+    this.activeId = marco.snapshot.activeId;
+    this.log.append(EVENT_TYPES.RESTAURADA, { label: marco.label }, this.activeId);
+    this.persist();
+    this.#emit();
+    return marco.label;
   }
 
   persist() { this.adapter.save(this.exportJSON()); }
@@ -69,6 +104,7 @@ export class Store {
       mesas: this.mesas,
       activeId: this.activeId,
       eventos: this.log.toJSON(),
+      marcos: this.marcos,
       // Chaves de API NUNCA vão no pacote.
     });
   }
@@ -79,7 +115,9 @@ export class Store {
     this.mesas = data.mesas;
     this.activeId = data.activeId ?? data.mesas[0]?.id ?? null;
     this.log = EventLog.fromJSON(data.eventos ?? []);
+    this.marcos = data.marcos ?? [];
     this.undoStack = [];
+    this.redoStack = [];
     this.#emit();
     return this;
   }

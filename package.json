@@ -1,1 +1,27 @@
-{"description":"Mesa Viva — o chat deixa de ser a interface; o trabalho é a interface.","name":"llama-mesa","private":true,"scripts":{"dev":"node scripts/dev.mjs","test":"node --test tests/*.test.mjs"},"type":"module","version":"0.1.0"}
+{
+  "name": "llama-mesa",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Mesa Viva — o chat deixa de ser a interface; o trabalho é a interface.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.mjs",
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2",
+    "vue": "^3.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4",
+    "@tauri-apps/cli": "^2",
+    "@vitejs/plugin-vue": "^6",
+    "tailwindcss": "^4",
+    "vite": "^7"
+  }
+}

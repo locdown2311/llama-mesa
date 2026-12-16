@@ -16,6 +16,22 @@ export const EVENT_TYPES = Object.freeze({
   CONSTITUICAO_BARROU: "constituicao.barrou",
   DESFAZER: "mesa.desfazer",
   EXPORTADA: "mesa.exportada",
+  BIFURCADA: "mesa.bifurcada",
+  RESTAURADA: "mesa.restaurada",
+  REPLAY: "mesa.replay",
+  IMPACTO: "impacto.confirmado",
+  APRENDIZ: "aprendiz.propos",
+  SILENCIO: "silencio.alternado",
+  COMPROMISSO: "compromisso.deixado",
+  OFICINA: "oficina.evento",
+  QUARENTENA: "mesa.quarentena",
+  NEGOCIACAO: "negociacao.evento",
+  RECEITA: "receita.montada",
+  SONHO: "mesa.sonhou",
+  SUBMESA: "submesa.aberta",
+  EMENDA: "constituicao.emendada",
+  APOSENTADORIA: "agente.aposentado",
+  FICHA: "ficha.gasta",
 });
 
 let seq = 0;

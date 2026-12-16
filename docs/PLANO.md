@@ -3,7 +3,9 @@
 Conceito aprovado por Igor ("absurdo de bom"), despoluído (40→17 elementos de chrome).
 Regras: paridade total (nada do app atual se perde, direto/indireto/bastidor);
 implícito/mágica por padrão; só 4 coisas sempre visíveis (mesa, resultado,
-quem espera você, falar/+Adicionar). Plano aprovado por Igor em 16/12/2026; implementação iniciada neste repositório (llama-mesa).
+quem espera você, falar/+Adicionar). Plano aprovado por Igor em 16/12/2026; implementação neste repositório (llama-mesa), stack Tauri 2 + Rust + Vue 3 +
+Vite + TailwindCSS (pedida por Igor). Fases 0–4 implementadas na v1.0.0;
+binário Tauri GUI valida no Windows/CI (ambiente Linux sem gdk/WebKit).
 
 ## Fase 0 — Fundação invisível (motor)
 - Log de eventos por conversa/projeto (toda ação vira evento: carta criada,

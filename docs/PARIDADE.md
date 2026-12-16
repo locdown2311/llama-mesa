@@ -52,9 +52,11 @@ possível na Mesa Viva, direta ou indiretamente. **Direto** = objeto na mesa.
 | Nuvem / compartilhar | Zona Nuvem / mesa compartilhada | Indireto |
 | Atualizações, avançado, utilitários | Bastidor | Bastidor |
 | Celular | Celular espelho | Indireto |
-| Editor de código embutido | Precisa desenhar (zoom na carta?) | Precisa desenhar |
-| Terminal | Precisa desenhar (gaveta da mesa?) | Precisa desenhar |
+| Editor de código embutido | Carta-editor de texto/código editável na mesa | Direto |
+| Terminal | Carta-terminal simulada, só de leitura e rotulada (nada executa no PC) | Indireto |
 
-Contagem: 47 recursos · 21 diretos · 19 indiretos · 5 bastidor ·
-2 precisa desenhar · **0 perdidos**.
-A Mesa Viva só substitui a interface atual quando "precisa desenhar" zerar.
+Contagem: 47 recursos · 22 diretos · 20 indiretos · 5 bastidor ·
+0 precisa desenhar · **0 perdidos** (Fases 1–4 implementadas, v1.0.0).
+Honestidade: presença do Bruno, câmera da Oficina, negociação com
+fornecedor real, sonhos e economia são simulações locais rotuladas;
+API OpenAI-compatível e MCP HTTP (tools/list) são reais quando configurados.
