@@ -280,12 +280,15 @@ async function testarAPI() {
   const d = folha.value.dados;
   d.msg = "Testando…";
   try {
+    const viaRust = await rust("api_testar", { baseUrl: d.baseUrl, chave: d.key || "" })
+      .catch((e) => { throw new Error(String(e)); });
+    if (viaRust !== null) { d.msg = "Conexão real ok — endpoint respondeu (via Rust, sem CORS)."; return; }
     const r = await fetch(`${d.baseUrl.replace(/\/$/, "")}/models`,
       { headers: d.key ? { authorization: `Bearer ${d.key}` } : {} });
     d.msg = r.ok ? "Conexão real ok — endpoint respondeu."
       : `Endpoint respondeu HTTP ${r.status}. Confira URL/chave.`;
   } catch (err) {
-    d.msg = `Sem resposta (${err.message}). Servidor local ligado? CORS pode barrar.`;
+    d.msg = `Sem resposta (${err.message}). Confira base URL, modelo e chave.`;
   }
 }
 function salvarAPI() {
@@ -329,7 +332,17 @@ function ligarMCP(cracha) {
 async function falarComAPI(texto) {
   const cfg = apiCfg();
   toast("Perguntando à API real…", false);
+  const sistema = `Você é a mesa "${mesa.value.nome}". Responda curto, em pt-BR. Post-its: ${mesa.value.postits.map((p) => p.texto).join("; ")}`;
   try {
+    const viaRust = await rust("api_chat", {
+      baseUrl: cfg.baseUrl, chave: cfg.key || "", modelo: cfg.model, sistema, texto,
+    }).catch((e) => { throw new Error(String(e)); });
+    if (viaRust !== null) {
+      core.dispatch("resposta da API real", E.FERRAMENTA, () =>
+        addCarta(mesa.value, { tipo: "link", nome: `API ${cfg.model}`, detalhe: String(viaRust).slice(0, 90) }));
+      abrir("Resposta da API (real)", "resposta-api", { resposta: String(viaRust) });
+      return;
+    }
     const resp = await fetch(`${cfg.baseUrl.replace(/\/$/, "")}/chat/completions`, {
       method: "POST",
       headers: { "content-type": "application/json",
@@ -337,7 +350,7 @@ async function falarComAPI(texto) {
       body: JSON.stringify({
         model: cfg.model,
         messages: [
-          { role: "system", content: `Você é a mesa "${mesa.value.nome}". Responda curto, em pt-BR. Post-its: ${mesa.value.postits.map((p) => p.texto).join("; ")}` },
+          { role: "system", content: sistema },
           { role: "user", content: texto },
         ],
       }),

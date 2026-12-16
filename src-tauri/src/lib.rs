@@ -116,6 +116,54 @@ fn exportar(state: State<AppState>) -> String {
     state.0.lock().unwrap().exportar_json()
 }
 
+
+/// Chamada HTTP feita pelo Rust (sem CORS do WebView): a chave vai direto
+/// do app para a API do usuário, sem passar por servidor nenhum.
+fn http_json(metodo: &str, url: &str, chave: &str, corpo: Option<serde_json::Value>) -> Result<serde_json::Value, String> {
+    let agente = ureq::AgentBuilder::new()
+        .timeout(std::time::Duration::from_secs(120))
+        .build();
+    let mut req = if metodo == "POST" { agente.post(url) } else { agente.get(url) };
+    if !chave.trim().is_empty() {
+        req = req.set("authorization", &format!("Bearer {}", chave.trim()));
+    }
+    let resp = match corpo {
+        Some(c) => req.send_json(c),
+        None => req.call(),
+    };
+    match resp {
+        Ok(r) => r.into_json().map_err(|e| format!("resposta não é JSON: {e}")),
+        Err(ureq::Error::Status(codigo, r)) => {
+            let txt = r.into_string().unwrap_or_default();
+            Err(format!("HTTP {codigo}: {}", txt.chars().take(300).collect::<String>()))
+        }
+        Err(e) => Err(format!("sem resposta: {e}")),
+    }
+}
+
+#[tauri::command]
+fn api_testar(base_url: String, chave: String) -> Result<serde_json::Value, String> {
+    let url = format!("{}/models", base_url.trim().trim_end_matches('/'));
+    http_json("GET", &url, &chave, None)
+}
+
+#[tauri::command]
+fn api_chat(base_url: String, chave: String, modelo: String, sistema: String, texto: String) -> Result<String, String> {
+    let url = format!("{}/chat/completions", base_url.trim().trim_end_matches('/'));
+    let corpo = serde_json::json!({
+        "model": modelo,
+        "messages": [
+            {"role": "system", "content": sistema},
+            {"role": "user", "content": texto}
+        ]
+    });
+    let data = http_json("POST", &url, &chave, Some(corpo))?;
+    Ok(data["choices"][0]["message"]["content"]
+        .as_str()
+        .unwrap_or("(sem resposta)")
+        .to_string())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -132,7 +180,9 @@ pub fn run() {
             negociar_cmd,
             economia_cmd,
             reputacao_cmd,
-            exportar
+            exportar,
+            api_testar,
+            api_chat
         ])
         .run(tauri::generate_context!())
         .expect("erro ao rodar o llama-mesa");
