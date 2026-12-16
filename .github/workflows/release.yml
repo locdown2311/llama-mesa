@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       versao:
-        description: "Versão da release (ex.: v0.1.0)"
+        description: "Versão da release (ex.: v1.0.0)"
         required: true
         type: string
 
@@ -15,35 +15,42 @@ permissions:
 
 jobs:
   release:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-
-      - name: Testes
-        run: npm test
-
+      - uses: dtolnay/rust-toolchain@stable
+      - run: npm ci
+      - name: Testes (JS + Rust)
+        run: |
+          npm test
+          cargo test -p mesa-core
       - name: Definir versão
         id: versao
+        shell: bash
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "tag=${{ inputs.versao }}" >> "$GITHUB_OUTPUT"
           else
             echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
           fi
-
-      - name: Empacotar o app
+      - name: Build Tauri (Windows)
+        run: npm run tauri:build
+      - name: Empacotar web
+        shell: bash
         run: |
-          zip -r "llama-mesa-${{ steps.versao.outputs.tag }}.zip" \
-            index.html src docs README.md package.json
-
+          npm run build
+          cd dist && 7z a "../llama-mesa-web-${{ steps.versao.outputs.tag }}.zip" . && cd ..
       - name: Criar GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
         run: |
           gh release create "${{ steps.versao.outputs.tag }}" \
-            "llama-mesa-${{ steps.versao.outputs.tag }}.zip" \
+            llama-mesa-web-${{ steps.versao.outputs.tag }}.zip \
+            src-tauri/target/release/bundle/nsis/*.exe \
+            src-tauri/target/release/bundle/msi/*.msi \
             --title "llama-mesa ${{ steps.versao.outputs.tag }}" \
             --generate-notes
