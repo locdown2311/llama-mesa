@@ -17,4 +17,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - uses: dtolnay/rust-toolchain@stable
+      - run: npm ci
       - run: npm test
+      - run: cargo test -p mesa-core
+      - run: npm run build
